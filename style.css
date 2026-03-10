@@ -1,0 +1,78 @@
+.mode-tab {
+  color: #94a3b8;
+}
+.mode-tab.active {
+  background: white;
+  color: #2563eb;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+.dark .mode-tab.active {
+  background: #1e293b;
+  color: #60a5fa;
+}
+
+.checkbox-page:checked + label {
+  background: linear-gradient(to bottom right, #3b82f6, #2563eb);
+  color: white;
+  border-color: #3b82f6;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.glass-card {
+  backdrop-filter: blur(20px);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.file-item {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+/* Mode Tab Styling */
+.mode-tab {
+  color: #64748b;
+  cursor: pointer;
+}
+.mode-tab.active {
+  background: white;
+  color: #2563eb;
+  box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.2);
+}
+.dark .mode-tab.active {
+  background: #1e293b;
+  color: #60a5fa;
+}
+
+/* Page Checkboxes */
+.checkbox-page:checked + label {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white;
+  border-color: #3b82f6;
+  transform: scale(1.05);
+}
+
+.glass-card {
+  backdrop-filter: blur(20px);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.file-item {
+  animation: fadeIn 0.4s ease-out forwards;
+}
