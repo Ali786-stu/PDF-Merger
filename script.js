@@ -1,36 +1,28 @@
 lucide.createIcons();
-
 let currentMode = 'simple';
 let selectedFiles = [];
 
-// Theme Toggle
-document.getElementById('themeToggle').addEventListener('click', () => {
-    document.documentElement.classList.toggle('dark');
-});
+document.getElementById('themeToggle').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
 
-// Mode Switching (Only for active modes)
 function setMode(mode) {
     currentMode = mode;
-    selectedFiles = []; // Reset queue
+    selectedFiles = [];
     renderFileList();
-
     document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
     document.getElementById(`tab-${mode}`).classList.add('active');
 
-    const settings = {
-        simple: { desc: "Normal Merge: Combine all files together", icon: "zap", color: "bg-blue-600" },
-        range: { desc: "Smart Select: Pick specific pages from PDFs", icon: "grid", color: "bg-emerald-600" }
+    const s = {
+        simple: { desc: "Normal Merge: Combine all files together", color: "bg-blue-600", icon: "zap" },
+        range: { desc: "Smart Select: Pick specific pages", color: "bg-emerald-600", icon: "grid" }
     };
 
-    const s = settings[mode];
-    document.getElementById('modeDesc').innerText = s.desc;
-    const iconBox = document.getElementById('modeIconBox');
-    iconBox.className = `w-16 h-16 mb-6 rounded-2xl flex items-center justify-center text-white shadow-xl transition-all duration-500 ${s.color}`;
-    iconBox.innerHTML = `<i data-lucide="${s.icon}" class="w-8 h-8"></i>`;
+    document.getElementById('modeDesc').innerText = s[mode].desc;
+    const box = document.getElementById('modeIconBox');
+    box.className = `w-14 h-14 md:w-20 md:h-20 mb-4 md:mb-6 rounded-2xl flex items-center justify-center text-white shadow-xl transition-all ${s[mode].color}`;
+    box.innerHTML = `<i data-lucide="${s[mode].icon}" class="w-6 h-6 md:w-10 md:h-10"></i>`;
     lucide.createIcons();
 }
 
-// File Upload Logic
 const fileInput = document.getElementById('fileInput');
 document.getElementById('dropzone').addEventListener('click', () => fileInput.click());
 
@@ -40,17 +32,14 @@ fileInput.addEventListener('change', async (e) => {
         const arrayBuffer = await file.arrayBuffer();
         try {
             const pdf = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
-            const pageCount = pdf.getPageCount();
             selectedFiles.push({
                 id: Math.random().toString(36).substr(2, 9),
                 file: file,
                 buffer: arrayBuffer,
-                pageCount: pageCount,
-                selectedPages: Array(pageCount).fill(true)
+                pageCount: pdf.getPageCount(),
+                selectedPages: Array(pdf.getPageCount()).fill(true)
             });
-        } catch (err) {
-            alert(`Skipping ${file.name}: Encrypted files are not supported yet.`);
-        }
+        } catch (e) { alert("Encrypted files not supported in this mode."); }
     }
     renderFileList();
 });
@@ -58,37 +47,26 @@ fileInput.addEventListener('change', async (e) => {
 function renderFileList() {
     const container = document.getElementById('fileListContainer');
     const list = document.getElementById('fileList');
-
-    if (selectedFiles.length === 0) {
-        container.classList.add('hidden');
-        return;
-    }
+    if (selectedFiles.length === 0) { container.classList.add('hidden'); return; }
     container.classList.remove('hidden');
 
     list.innerHTML = selectedFiles.map((item) => `
-        <li class="file-item p-6 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] shadow-sm">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-4">
-                    <div class="p-3 bg-blue-500/10 text-blue-600 rounded-2xl">
-                        <i data-lucide="file-text"></i>
-                    </div>
-                    <div>
-                        <p class="text-sm font-bold truncate max-w-[200px] dark:text-white">${item.file.name}</p>
-                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">
-                            ${item.pageCount} Pages • ${(item.file.size / 1024 / 1024).toFixed(2)} MB
-                        </p>
+        <li class="file-item p-4 md:p-6 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl md:rounded-[2rem] shadow-sm">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <div class="p-2 bg-blue-500/10 text-blue-500 rounded-lg shrink-0"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+                    <div class="overflow-hidden">
+                        <p class="text-xs font-bold truncate dark:text-white">${item.file.name}</p>
+                        <p class="text-[9px] font-black text-slate-400 uppercase mt-0.5">${item.pageCount} Pgs</p>
                     </div>
                 </div>
-                <button onclick="removeFile('${item.id}')" class="p-2 text-slate-400 hover:text-red-500 transition-all"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button onclick="removeFile('${item.id}')" class="p-1.5 text-slate-400 hover:text-red-500 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-
             ${currentMode === 'range' ? `
-                <div class="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 grid grid-cols-6 sm:grid-cols-10 gap-2">
+                <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-5 sm:grid-cols-10 gap-1.5">
                     ${Array.from({ length: item.pageCount }).map((_, i) => `
                         <input type="checkbox" id="pg-${item.id}-${i}" ${item.selectedPages[i] ? 'checked' : ''} onchange="togglePage('${item.id}', ${i})" class="checkbox-page hidden">
-                        <label for="pg-${item.id}-${i}" class="flex items-center justify-center h-9 rounded-xl border-2 border-slate-100 dark:border-slate-800 text-[10px] font-bold cursor-pointer transition-all hover:border-blue-500 dark:text-slate-500">
-                            ${i + 1}
-                        </label>
+                        <label for="pg-${item.id}-${i}" class="flex items-center justify-center h-8 rounded-lg border border-slate-200 dark:border-slate-800 text-[9px] font-bold cursor-pointer transition-all hover:border-blue-500 dark:text-slate-500">${i + 1}</label>
                     `).join('')}
                 </div>
             ` : ''}
@@ -96,43 +74,6 @@ function renderFileList() {
     `).join('');
     lucide.createIcons();
 }
-
-// Execution Logic
-document.getElementById('processBtn').addEventListener('click', async () => {
-    if (selectedFiles.length === 0) return;
-    const btn = document.getElementById('processBtn');
-    btn.disabled = true;
-    btn.innerHTML = `<span class="animate-spin rounded-full h-4 w-4 border-2 border-white/20 border-t-white mr-2"></span> Processing...`;
-
-    try {
-        const mergedPdf = await PDFLib.PDFDocument.create();
-        for (const item of selectedFiles) {
-            const pdf = await PDFLib.PDFDocument.load(item.buffer);
-            let indices = [];
-            if (currentMode === 'range') {
-                item.selectedPages.forEach((sel, i) => { if (sel) indices.push(i); });
-            } else {
-                indices = pdf.getPageIndices();
-            }
-            const copied = await mergedPdf.copyPages(pdf, indices);
-            copied.forEach(p => mergedPdf.addPage(p));
-        }
-
-        const outName = document.getElementById('outputName').value || `MergePro_${Date.now()}.pdf`;
-        const bytes = await mergedPdf.save();
-        const blob = new Blob([bytes], { type: 'application/pdf' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = outName.endsWith('.pdf') ? outName : outName + '.pdf';
-        a.click();
-    } catch (e) {
-        alert("Execution failed. Please try again.");
-    } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="zap" class="w-5 h-5"></i> Execute Task`;
-        lucide.createIcons();
-    }
-});
 
 function togglePage(id, idx) {
     const file = selectedFiles.find(f => f.id === id);
@@ -148,3 +89,29 @@ function clearAll() {
     selectedFiles = [];
     renderFileList();
 }
+
+document.getElementById('processBtn').addEventListener('click', async () => {
+    if (selectedFiles.length === 0) return;
+    const btn = document.getElementById('processBtn');
+    btn.disabled = true;
+    btn.innerHTML = `<span class="animate-spin rounded-full h-4 w-4 border-2 border-white/20 border-t-white"></span>`;
+    try {
+        const mergedPdf = await PDFLib.PDFDocument.create();
+        for (const item of selectedFiles) {
+            const pdf = await PDFLib.PDFDocument.load(item.buffer);
+            let indices = [];
+            if (currentMode === 'range') {
+                item.selectedPages.forEach((sel, i) => { if (sel) indices.push(i); });
+            } else { indices = pdf.getPageIndices(); }
+            const copied = await mergedPdf.copyPages(pdf, indices);
+            copied.forEach(p => mergedPdf.addPage(p));
+        }
+        const bytes = await mergedPdf.save();
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = document.getElementById('outputName').value || `Merged_${Date.now()}.pdf`;
+        a.click();
+    } catch (e) { alert("Execution failed."); }
+    finally { btn.disabled = false; btn.innerHTML = `<i data-lucide="zap" class="w-4 h-4"></i> Execute Task`; lucide.createIcons(); }
+});
